@@ -47,7 +47,12 @@ final class PreviewSnapshotsTests: XCTestCase {
     func test_tupleState() {
         struct ContentView: View {
             let message: String
-            let count: Int
+            @State private var count: Int
+
+            init(message: String, initialCount: Int) {
+                self.message = message
+                self.count = initialCount
+            }
             
             var body: some View {
                 VStack(spacing: 24) {
@@ -55,13 +60,13 @@ final class PreviewSnapshotsTests: XCTestCase {
                     
                     HStack(spacing: 4) {
                         Button("+") {
-                            // Increment
+                            count += 1
                         }
                         
                         Text("\(count)")
                         
                         Button("-") {
-                            // Decrement
+                            count -= 1
                         }
                     }
                     .font(.body)
@@ -75,7 +80,7 @@ final class PreviewSnapshotsTests: XCTestCase {
                 .init(name: "Large", state: ("Hello PreviewSnapshotsTests", 1_000)),
             ],
             configure: {
-                ContentView(message: $0.message, count: $0.count)
+                ContentView(message: $0.message, initialCount: $0.count)
             }
         )
         
@@ -203,10 +208,21 @@ let frameworkName = "UIKit"
 extension Snapshotting where Value: SwiftUI.View, Format == UIImage {
     /// Shared image test strategy
     static var testStrategy: Self {
-        .image(
-            layout: .fixed(width: 400, height: 400),
-            traits: UITraitCollection(displayScale: 1)
-        )
+        let traits: UITraitCollection
+        if #available(iOS 17, tvOS 17, *) {
+            traits = UITraitCollection {
+                $0.displayScale = 1
+                $0.userInterfaceStyle = .light
+                $0.preferredContentSizeCategory = .large
+            }
+        } else {
+            traits = UITraitCollection(traitsFrom: [
+                UITraitCollection(displayScale: 1),
+                UITraitCollection(userInterfaceStyle: .light),
+                UITraitCollection(preferredContentSizeCategory: .large),
+            ])
+        }
+        return .image(layout: .fixed(width: 400, height: 400), traits: traits)
     }
 }
 #elseif os(macOS)
@@ -216,10 +232,13 @@ extension Snapshotting where Value: SwiftUI.View, Format == NSImage {
     /// Shared image test strategy
     static var testStrategy: Self {
         Snapshotting<NSView, NSImage>.image(size: .init(width: 400, height: 400)).pullback { view in
-            let view = NSHostingView(rootView: view)
-            view.wantsLayer = true
-            view.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
-            return view
+            let content = view
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(NSColor.windowBackgroundColor))
+                .environment(\.colorScheme, .dark)
+            let host = NSHostingView(rootView: content)
+            host.appearance = NSAppearance(named: .darkAqua)
+            return host
         }
     }
 }
