@@ -28,11 +28,19 @@ struct PreviewSnapshotsTestApp: App {
                     }
                     
                     NavigationLink("ObservableObject View") {
-                        ObservableObjectView(viewModel: .init())
+                        ObservableObjectDestination()
                     }
                 }
                 .navigationTitle("Test Views")
             }
         }
+    }
+}
+
+private struct ObservableObjectDestination: View {
+    @StateObject private var viewModel = ObservableObjectViewModel()
+
+    var body: some View {
+        ObservableObjectView(viewModel: viewModel)
     }
 }

@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>@@TITLE@@</title>
+  <style>
+    :root { color-scheme: light; --ink: #20252e; --muted: #626d7c; --line: #e0e5ec; --blue: #2859dc; --paper: #f5f7fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button, input, select { font: inherit; }
+    button, select { cursor: pointer; }
+    button, a, input, select { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid #7497ff; outline-offset: 3px; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    .skip { position: absolute; top: -80px; left: 16px; z-index: 20; padding: 12px; background: white; }
+    .skip:focus { top: 12px; }
+    .shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { position: sticky; top: 0; height: 100vh; padding: 30px 18px 20px; border-right: 1px solid var(--line); background: white; display: flex; flex-direction: column; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+    .brand-icon { background: #202b43; color: white; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+    .brand strong { display: block; font-size: 15px; letter-spacing: -.02em; }
+    .brand span { display: block; font-size: 12px; color: var(--muted); }
+    .search-label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 14px; }
+    input[type=search] { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-height: 44px; background: #fbfcfe; }
+    .nav-label { margin: 0 10px 10px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
+    nav { flex: 1; min-height: 0; overflow: auto; }
+    .nav-item { display: flex; gap: 10px; align-items: center; justify-content: space-between; text-align: left; width: 100%; margin-bottom: 4px; padding: 11px 10px; border: 0; border-radius: 7px; background: transparent; font-size: 14px; overflow-wrap: anywhere; }
+    .nav-item:hover { background: #f2f5fa; }
+    .nav-item[aria-current=true] { background: #edf2ff; color: #214cc0; font-weight: 600; }
+    .nav-count { flex-shrink: 0; font: 12px/1.4 ui-monospace, monospace; color: var(--muted); padding: 2px 6px; border-radius: 4px; background: #eef1f5; }
+    .sidebar-footer { border-top: 1px solid var(--line); padding: 18px 8px 0; color: var(--muted); font-size: 13px; }
+    .sidebar-footer a { display: block; margin-top: 7px; }
+    main { min-width: 0; }
+    .topbar { padding: 16px 36px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; background: white; color: var(--muted); font-size: 13px; }
+    .topbar strong { color: var(--ink); font-weight: 500; }
+    .content { max-width: 1500px; margin: auto; padding: 34px 36px 60px; }
+    .eyebrow { margin: 0 0 5px; color: var(--blue); font-size: 12px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+    h1 { font-size: clamp(26px, 3vw, 36px); font-weight: 650; line-height: 1.2; letter-spacing: -.04em; margin: 0 0 10px; overflow-wrap: anywhere; }
+    .intro { margin: 0; color: var(--muted); font-size: 15px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin: 28px 0 18px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+    .filter { flex: 1 1 150px; }
+    .filter label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    select { width: 100%; min-height: 42px; padding: 9px 34px 9px 11px; border: 1px solid #d9dfe8; border-radius: 6px; color: var(--ink); background-color: white; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23556070' stroke-width='2'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 11px center; font-size: 14px; }
+    .button { min-height: 42px; border: 1px solid #d9dfe8; border-radius: 6px; background: white; padding: 9px 13px; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .button:hover { background: #f2f5fa; }
+    .results-bar { display: flex; gap: 12px; justify-content: space-between; color: var(--muted); font-size: 13px; margin: 0 0 24px; }
+    .story { margin-bottom: 32px; }
+    .story-heading { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    h2 { font-size: 17px; font-weight: 600; letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
+    .story-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+    .variant-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card { min-width: 0; overflow: hidden; background: white; border: 1px solid #dce2ea; border-radius: 10px; }
+    .card-heading { padding: 11px 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .appearance { display: flex; align-items: center; gap: 7px; font-weight: 500; }
+    .appearance svg { width: 16px; height: 16px; }
+    .card-size { color: var(--muted); font: 12px ui-monospace, monospace; }
+    .image-button { width: 100%; height: 360px; padding: 16px; border: 0; display: flex; align-items: center; justify-content: center; background-color: #edf0f5; background-image: linear-gradient(45deg, #e4e8ee 25%, transparent 25%), linear-gradient(-45deg, #e4e8ee 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e4e8ee 75%), linear-gradient(-45deg, transparent 75%, #e4e8ee 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+    .image-button.long-capture { display: block; overflow-y: auto; }
+    .image-button.long-capture img { display: block; margin: auto; width: var(--capture-width); max-height: none; }
+    .image-button:hover img { box-shadow: 0 6px 24px #14274a24; }
+    .image-button img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; background: white; box-shadow: 0 2px 10px #14274a12; }
+    .card-footer { display: flex; justify-content: space-between; gap: 10px; padding: 10px 15px; color: var(--muted); font-size: 12px; }
+    .card-footer a { font-size: 13px; }
+    .empty { padding: 60px 20px; border: 1px dashed #cbd3df; border-radius: 10px; text-align: center; color: var(--muted); }
+    .empty strong { display: block; color: var(--ink); font-size: 18px; margin-bottom: 7px; }
+    .nav-empty { color: var(--muted); padding: 10px; font-size: 14px; }
+    .image-error { color: #8f2330; font-size: 14px; padding: 18px; background: #fff3f4; }
+    dialog { width: min(1100px, calc(100% - 32px)); max-height: calc(100vh - 32px); border: 1px solid var(--line); border-radius: 12px; padding: 0; color: var(--ink); box-shadow: 0 24px 100px #0d17354d; }
+    dialog::backdrop { background: #111a30a6; }
+    .dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+    .dialog-header h2 { margin-bottom: 4px; }
+    .dialog-header p { margin: 0; color: var(--muted); font-size: 13px; }
+    .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+    .inspector { max-height: 68vh; min-height: 240px; overflow: auto; padding: 24px; background: #e8ecf2; text-align: center; }
+    .inspector img { display: block; margin: auto; max-width: 100%; max-height: 60vh; width: auto; height: auto; box-shadow: 0 4px 24px #14274a20; }
+    .inspector img.long-capture { width: var(--capture-width); max-height: none; }
+    .inspector img.actual { max-width: none; max-height: none; }
+    .image-path { margin: 0; padding: 12px 22px; font: 12px/1.5 ui-monospace, monospace; color: var(--muted); overflow-wrap: anywhere; }
+    noscript { display: block; margin: 24px; padding: 20px; border: 1px solid var(--line); background: white; }
+    [hidden] { display: none !important; }
+    @media (min-width: 1550px) { .image-button { height: 440px; } }
+    @media (max-width: 1000px) { .shell { grid-template-columns: 230px minmax(0, 1fr); } .content { padding: 26px 24px; } .topbar { padding: 16px 24px; } .filters { padding: 15px; } .image-button { height: 290px; } }
+    @media (max-width: 760px) { .shell { display: block; } .sidebar { position: static; height: auto; padding: 18px; gap: 18px; border-right: 0; border-bottom: 1px solid var(--line); } nav { max-height: 180px; } .sidebar-footer { display: none; } .brand { padding: 0; } .topbar { padding: 12px 18px; flex-wrap: wrap; } .content { padding: 24px 18px; } .dialog-header { align-items: flex-start; flex-direction: column; } }
+    @media (max-width: 480px) { .variant-grid { grid-template-columns: 1fr; } .filters { gap: 12px; } .filter { flex-basis: 100%; } .results-bar { flex-direction: column; gap: 4px; } .image-button { height: 360px; } }
+    @media (prefers-reduced-motion: no-preference) { button, a { transition: background-color .12s, box-shadow .12s; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to components</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Component library">
+      <div class="brand"><div class="brand-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><div><strong>PreviewSnapshots</strong><span>Component library</span></div></div>
+      <div><label class="search-label" for="component-search">Find a component</label><input id="component-search" type="search" placeholder="Search components…" autocomplete="off"></div>
+      <nav aria-label="Components"><p class="nav-label">Components</p><div id="component-list"></div></nav>
+      <div class="sidebar-footer"><span id="library-summary"></span><a href="catalog.json" download>Download catalog JSON</a></div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div class="topbar"><span><strong>@@TITLE@@</strong> / Captures</span><span id="device-summary"></span></div>
+      <div class="content">
+        <header><p class="eyebrow">Visual reference</p><h1 id="component-title">@@TITLE@@</h1><p class="intro" id="component-summary">Browse component states across appearance and Dynamic Type.</p></header>
+        <div class="filters" role="group" aria-label="Capture filters">
+          <div class="filter"><label for="state-filter">State</label><select id="state-filter"></select></div>
+          <div class="filter"><label for="appearance-filter">Appearance</label><select id="appearance-filter"><option value="all">Light &amp; dark</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+          <div class="filter"><label for="text-size-filter">Text size</label><select id="text-size-filter"></select></div>
+          <button class="button" id="reset-filters" type="button">Reset filters</button>
+        </div>
+        <div class="results-bar"><span id="results-count" role="status" aria-live="polite"></span><span>Click a capture to inspect · PNG originals</span></div>
+        <div id="stories"></div>
+      </div>
+    </main>
+  </div>
+  <dialog id="image-dialog" aria-labelledby="image-title" aria-describedby="image-description">
+    <div class="dialog-header"><div><h2 id="image-title"></h2><p id="image-description"></p></div><div class="dialog-actions"><button class="button" id="image-zoom" type="button" aria-pressed="false">Actual size</button><a class="button" id="image-download" download>Download PNG</a><button class="button" id="image-close" type="button">Close</button></div></div>
+    <div class="inspector"><img id="inspector-image" alt=""></div><p class="image-path" id="image-path"></p>
+  </dialog>
+  <noscript>Enable JavaScript to browse this gallery. All original images are listed in <a href="catalog.json">catalog.json</a>.</noscript>
+  <script id="catalog-data" type="application/json">@@CATALOG@@</script>
+  <script>
+    "use strict";
+    const catalog = JSON.parse(document.getElementById("catalog-data").textContent);
+    const entries = catalog.entries;
+    const componentNames = [...new Set(entries.map(entry => entry.component))];
+    const textSizes = ["extraSmall", "small", "medium", "large", "extraLarge", "extraExtraLarge", "extraExtraExtraLarge", "accessibilityMedium", "accessibilityLarge", "accessibilityExtraLarge", "accessibilityExtraExtraLarge", "accessibilityExtraExtraExtraLarge"];
+    const textLabels = ["Extra small", "Small", "Medium", "Large (default)", "Extra large", "XX large", "XXX large", "Accessibility M", "Accessibility L", "Accessibility XL", "Accessibility XXL", "Accessibility XXXL"];
+    const sizeLabel = value => textLabels[textSizes.indexOf(value)] || value;
+    const $ = id => document.getElementById(id);
+    const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+    const node = (tag, className, text) => { const result = document.createElement(tag); if (className) result.className = className; if (text !== undefined) result.textContent = text; return result; };
+    const imageURL = entry => entry.image.split("/").map(encodeURIComponent).join("/");
+    let component = componentNames[0] || null;
+    let dialogEntry = null;
+    const selectedEntries = () => entries.filter(entry => component === null || entry.component === component);
+    const defaultSize = () => selectedEntries().some(entry => entry.variant.textSize === "large") ? "large" : "";
+
+    $("library-summary").textContent = `${plural(componentNames.length, "component")} · ${plural(entries.length, "capture")}`;
+    $("device-summary").textContent = `${catalog.platform} ${catalog.osVersion} · ${catalog.device}`;
+
+    function options(select, values, allLabel, label = value => value) {
+      select.replaceChildren(new Option(allLabel, ""));
+      values.forEach(value => select.add(new Option(label(value), value)));
+    }
+
+    function updateOptions(state = "", textSize = defaultSize()) {
+      const current = selectedEntries();
+      const states = [...new Set(current.map(entry => entry.state))];
+      const sizes = [...new Set(current.map(entry => entry.variant.textSize))].sort((a, b) => {
+        const order = value => textSizes.includes(value) ? textSizes.indexOf(value) : textSizes.length;
+        return order(a) - order(b);
+      });
+      options($("state-filter"), states, "All states");
+      options($("text-size-filter"), sizes, "All text sizes", sizeLabel);
+      $("state-filter").value = states.includes(state) ? state : "";
+      $("text-size-filter").value = sizes.includes(textSize) ? textSize : "";
+    }
+
+    function navigation() {
+      const list = $("component-list");
+      list.replaceChildren();
+      const query = $("component-search").value.trim().toLocaleLowerCase();
+      const add = (name, label, count) => {
+        const button = node("button", "nav-item");
+        button.type = "button";
+        button.setAttribute("aria-current", String(component === name));
+        button.append(node("span", "", label), node("span", "nav-count", String(count)));
+        button.addEventListener("click", () => { component = name; updateOptions(); render(); });
+        list.append(button);
+      };
+      add(null, "All components", entries.length);
+      const matches = componentNames.filter(name => name.toLocaleLowerCase().includes(query));
+      matches.forEach(name => add(name, name, entries.filter(entry => entry.component === name).length));
+      if (!matches.length) list.append(node("p", "nav-empty", "No matching components."));
+    }
+
+    function appearanceIcon(appearance) {
+      // Fixed, trusted SVG markup; catalog labels are always inserted using textContent.
+      const icon = node("span");
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = appearance === "light"
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 15.6A9 9 0 0 1 8.4 4a9 9 0 1 0 11.6 11.6Z"/></svg>';
+      return icon;
+    }
+
+    function card(entry) {
+      const result = node("article", "card");
+      const heading = node("div", "card-heading");
+      const appearance = node("span", "appearance");
+      appearance.append(appearanceIcon(entry.variant.appearance), document.createTextNode(entry.variant.appearance === "light" ? "Light" : "Dark"));
+      heading.append(appearance, node("span", "card-size", `${entry.width} × ${entry.height} pt`));
+      const button = node("button", "image-button");
+      button.type = "button";
+      button.classList.toggle("long-capture", entry.height > entry.width * 2.5);
+      button.style.setProperty("--capture-width", `${entry.width}px`);
+      button.setAttribute("aria-label", `Inspect ${entry.component}, ${entry.state}, ${entry.variant.appearance}, ${sizeLabel(entry.variant.textSize)}`);
+      const image = node("img");
+      image.alt = `${entry.component}: ${entry.state}, ${entry.variant.appearance}, ${sizeLabel(entry.variant.textSize)}`;
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.src = imageURL(entry);
+      image.addEventListener("error", () => { button.replaceChildren(node("span", "image-error", "Image unavailable. Check that the images folder accompanies this HTML file.")); });
+      button.append(image);
+      button.addEventListener("click", () => inspect(entry));
+      const footer = node("div", "card-footer");
+      footer.append(node("span", "", `${entry.pixelWidth} × ${entry.pixelHeight} px · ${entry.scale}×`));
+      const link = node("a", "", "Open PNG");
+      link.href = imageURL(entry);
+      link.target = "_blank";
+      link.rel = "noopener";
+      footer.append(link);
+      result.append(heading, button, footer);
+      return result;
+    }
+
+    function render(saveHash = true) {
+      navigation();
+      const current = selectedEntries();
+      $("component-title").textContent = component || "All components";
+      $("component-summary").textContent = `${plural(new Set(current.map(entry => JSON.stringify([entry.component, entry.state]))).size, "state")} · ${plural(current.length, "capture")} · appearance & Dynamic Type`;
+      const state = $("state-filter").value;
+      const appearance = $("appearance-filter").value;
+      const textSize = $("text-size-filter").value;
+      const filtered = current.filter(entry => (state === "" || entry.state === state) && (appearance === "all" || entry.variant.appearance === appearance) && (textSize === "" || entry.variant.textSize === textSize));
+      $("results-count").textContent = `Showing ${plural(filtered.length, "capture")} of ${current.length}`;
+      const stories = $("stories");
+      stories.replaceChildren();
+      const groups = new Map();
+      filtered.forEach(entry => {
+        const key = JSON.stringify([entry.component, entry.state, entry.variant.textSize]);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(entry);
+      });
+      const fragment = document.createDocumentFragment();
+      groups.forEach(group => {
+        const entry = group[0];
+        const section = node("section", "story");
+        const heading = node("div", "story-heading");
+        heading.append(node("h2", "", component === null ? `${entry.component} / ${entry.state}` : entry.state));
+        heading.append(node("p", "", `${sizeLabel(entry.variant.textSize)} · ${plural(group.length, "variant")}`));
+        const grid = node("div", "variant-grid");
+        group.sort((a, b) => Number(a.variant.appearance === "dark") - Number(b.variant.appearance === "dark"));
+        group.forEach(value => grid.append(card(value)));
+        section.append(heading, grid);
+        fragment.append(section);
+      });
+      if (!filtered.length) {
+        const empty = node("div", "empty");
+        empty.append(node("strong", "", entries.length ? "No captures match these filters" : "No components captured yet"), document.createTextNode(entries.length ? "Try another state, appearance, or text size." : "Capture a component and regenerate this gallery."));
+        fragment.append(empty);
+      }
+      stories.append(fragment);
+      if (saveHash) {
+        const hash = new URLSearchParams({ component: component || "", state, appearance, textSize });
+        history.replaceState(null, "", `#${hash}`);
+      }
+    }
+
+    function restore() {
+      const parameters = new URLSearchParams(location.hash.slice(1));
+      const requested = parameters.get("component");
+      component = requested === "" ? null : componentNames.includes(requested) ? requested : componentNames[0] || null;
+      updateOptions(parameters.get("state") || "", parameters.has("textSize") ? parameters.get("textSize") : defaultSize());
+      $("appearance-filter").value = ["light", "dark"].includes(parameters.get("appearance")) ? parameters.get("appearance") : "all";
+      render(false);
+    }
+
+    function inspect(entry) {
+      dialogEntry = entry;
+      $("image-title").textContent = `${entry.component} / ${entry.state}`;
+      $("image-description").textContent = `${entry.variant.appearance === "light" ? "Light" : "Dark"} · ${sizeLabel(entry.variant.textSize)} · ${entry.width} × ${entry.height} pt · ${entry.pixelWidth} × ${entry.pixelHeight} px`;
+      $("inspector-image").classList.toggle("long-capture", entry.height > entry.width * 2.5);
+      $("inspector-image").style.setProperty("--capture-width", `${entry.width}px`);
+      $("inspector-image").src = imageURL(entry);
+      $("inspector-image").alt = `${entry.component}: ${entry.state}, ${entry.variant.appearance}, ${sizeLabel(entry.variant.textSize)}`;
+      $("inspector-image").classList.remove("actual");
+      $("inspector-image").style.width = "";
+      $("image-path").textContent = entry.image;
+      $("image-download").href = imageURL(entry);
+      $("image-download").download = entry.image.split("/").pop();
+      $("image-zoom").textContent = "Actual size";
+      $("image-zoom").setAttribute("aria-pressed", "false");
+      $("image-dialog").showModal();
+      $("inspector-image").parentElement.scrollTop = 0;
+    }
+
+    ["state-filter", "appearance-filter", "text-size-filter"].forEach(id => $(id).addEventListener("change", () => render()));
+    $("component-search").addEventListener("input", navigation);
+    $("reset-filters").addEventListener("click", () => { updateOptions(); $("appearance-filter").value = "all"; render(); });
+    $("image-close").addEventListener("click", () => $("image-dialog").close());
+    $("image-dialog").addEventListener("click", event => { if (event.target === $("image-dialog")) { const bounds = event.target.getBoundingClientRect(); if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) event.target.close(); } });
+    $("image-zoom").addEventListener("click", () => { const actual = $("inspector-image").classList.toggle("actual"); $("inspector-image").style.width = actual ? `${dialogEntry.pixelWidth}px` : ""; $("image-zoom").textContent = actual ? "Fit image" : "Actual size"; $("image-zoom").setAttribute("aria-pressed", String(actual)); });
+    window.addEventListener("hashchange", restore);
+    restore();
+  </script>
+</body>
+</html>

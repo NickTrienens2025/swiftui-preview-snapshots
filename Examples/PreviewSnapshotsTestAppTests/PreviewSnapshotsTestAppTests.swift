@@ -19,6 +19,31 @@ import XCTest
 @testable import PreviewSnapshotsTestApp
 
 final class PreviewSnapshotsTestAppTests: XCTestCase {
+    #if os(iOS)
+    /// Run scripts/capture-catalog.sh to copy this export from the simulator to the Mac.
+    @MainActor
+    func test_exportComponentCatalog() async throws {
+        let documents = try XCTUnwrap(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
+        let directory = documents.appendingPathComponent("ComponentCatalog", isDirectory: true)
+        if FileManager.default.fileExists(atPath: directory.path) {
+            try FileManager.default.removeItem(at: directory)
+        }
+        let generator = try SnapshotCatalogGenerator(directory: directory)
+        try await generator.capture(SimpleView_Previews.snapshots, component: "SimpleView")
+        try await generator.capture(PreviewStateView_Previews.snapshots, component: "PreviewStateView")
+        try await generator.capture(ObservableObjectView_Previews.snapshots, component: "ObservableObjectView")
+        XCTAssertEqual(generator.catalog.entries.count, 7 * 24)
+        let attachment = XCTAttachment(contentsOfFile: generator.manifestURL)
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        try SnapshotCatalogHTMLGenerator.generate(in: directory)
+        let gallery = XCTAttachment(compressedContentsOfDirectory: directory)
+        gallery.name = "ComponentCatalog.zip"
+        gallery.lifetime = .keepAlways
+        add(gallery)
+    }
+    #endif
+
     func test_simpleViewSnapshots() {
         SimpleView_Previews.snapshots.assertSnapshots(as: .testStrategy(), named: platformName)
     }
@@ -49,10 +74,11 @@ let platformName = "iOS"
 extension Snapshotting where Value: SwiftUI.View, Format == UIImage {
     /// Shared image test strategy
     static func testStrategy(userInterfaceStyle: UIUserInterfaceStyle = .light) -> Self {
-        let traits = UITraitCollection(traitsFrom: [
-            UITraitCollection(displayScale: 1),
-            UITraitCollection(userInterfaceStyle: userInterfaceStyle),
-        ])
+        let traits = UITraitCollection {
+            $0.displayScale = 1
+            $0.userInterfaceStyle = userInterfaceStyle
+            $0.preferredContentSizeCategory = .large
+        }
         
         return .image(
             layout: .fixed(width: 400, height: 400),
@@ -68,6 +94,7 @@ extension Snapshotting where Value: SwiftUI.View, Format == NSImage {
     static func testStrategy(userInterfaceStyle: UserInterfaceStyle = .light) -> Self {
         let snapshotting = Snapshotting<NSView, NSImage>.image(size: .init(width: 400, height: 400)).pullback { (view: Value) in
             let view = NSHostingView(rootView: view.environment(\.colorScheme, userInterfaceStyle.colorScheme))
+            view.appearance = userInterfaceStyle.appearance
             view.wantsLayer = true
             view.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
             return view
